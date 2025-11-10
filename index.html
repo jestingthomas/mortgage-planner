@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage Planner - Strategic Loan Payoff</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏠 Mortgage Planner</h1>
+            <p class="subtitle">Strategic Home Loan Payoff Calculator</p>
+        </header>
+
+        <div class="card">
+            <h2>Loan Details</h2>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label for="homePrice">Home Price ($)</label>
+                    <input type="number" id="homePrice" min="0" step="1000">
+                </div>
+                
+                <div class="input-group">
+                    <label for="deposit">Deposit ($)</label>
+                    <input type="number" id="deposit" min="0" step="1000">
+                </div>
+                
+                <div class="input-group">
+                    <label for="homeLoan">Home Loan ($)</label>
+                    <input type="number" id="homeLoan" min="0" step="1000" readonly>
+                </div>
+                
+                <div class="input-group">
+                    <label for="interestRate">Interest Rate (% p.a.)</label>
+                    <input type="number" id="interestRate" min="0" max="30" step="0.1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="loanTerm">Loan Term (Years)</label>
+                    <input type="number" id="loanTerm" min="1" max="50" step="1">
+                </div>
+                
+                <div class="input-group">
+                    <label for="loanTermMonths">Loan Term (Months)</label>
+                    <input type="number" id="loanTermMonths" min="1" step="1" readonly>
+                </div>
+            </div>
+            
+            <button id="calculateBtn" class="btn-primary">Calculate Payment Schedule</button>
+        </div>
+
+        <div class="card summary-card" id="summaryCard" style="display: none;">
+            <h2>Payment Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Standard EMI</span>
+                    <span class="summary-value" id="standardEMI">$0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Interest (Standard)</span>
+                    <span class="summary-value" id="totalInterest">$0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Payment</span>
+                    <span class="summary-value" id="totalPayment">$0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Actual Payoff Month</span>
+                    <span class="summary-value highlight" id="actualPayoff">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Total Interest Paid</span>
+                    <span class="summary-value highlight" id="actualInterest">$0</span>
+                </div>
+                <div class="summary-item savings">
+                    <span class="summary-label">Interest Saved</span>
+                    <span class="summary-value" id="interestSaved">$0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" id="scheduleCard" style="display: none;">
+            <div class="schedule-header">
+                <h2>Payment Schedule</h2>
+                <div class="schedule-controls">
+                    <button id="customApplyBtn" class="btn-primary">Apply Custom EMI</button>
+                    <button id="applyToAllBtn" class="btn-secondary">Apply Current EMI to All</button>
+                    <button id="resetBtn" class="btn-secondary">Reset to Standard</button>
+                </div>
+            </div>
+            <div class="tips">
+                <p><strong>💡 Tip:</strong> Edit any EMI value to see how extra payments reduce your loan term and save on interest!</p>
+            </div>
+            <div class="table-container">
+                <table id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Pending Principal</th>
+                            <th>EMI (Editable)</th>
+                            <th>Interest</th>
+                            <th>Principal Paid</th>
+                            <th>Remaining Balance</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card recommendations" id="recommendationsCard" style="display: none;">
+            <h2>💰 Expert Recommendations</h2>
+            <div id="recommendationsList"></div>
+        </div>
+    </div>
+
+    <!-- Custom EMI Modal -->
+    <div id="customEmiModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Apply Custom EMI</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="customEmiValue">EMI Amount ($)</label>
+                    <input type="number" id="customEmiValue" min="0" step="100" placeholder="Enter EMI amount">
+                </div>
+                
+                <div class="input-group">
+                    <label>Apply To:</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="applyRange" value="all" checked>
+                            All Months
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="applyRange" value="range">
+                            Specific Range
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="rangeInputs" class="range-inputs" style="display: none;">
+                    <div class="input-group">
+                        <label for="startMonth">From Month</label>
+                        <input type="number" id="startMonth" min="1" value="1" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="endMonth">To Month</label>
+                        <input type="number" id="endMonth" min="1" value="1" step="1">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="applyCustomEmiBtn" class="btn-primary">Apply</button>
+                <button id="cancelModalBtn" class="btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
